@@ -1,0 +1,194 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<div class="container py-5">
+  <%- include('../partials/flash') %>
+
+  <!-- Back Button -->
+  <div class="mb-4">
+    <a href="/events" class="btn btn-outline-primary">
+      <i class="fas fa-arrow-left me-2"></i>Back to Events
+    </a>
+  </div>
+
+  <div class="row">
+    <!-- Event Details -->
+    <div class="col-lg-8">
+      <div class="main-content">
+        <div class="mb-4">
+          <h1 class="gradient-text mb-3"><%= event.title %></h1>
+          
+          <div class="row mb-4">
+            <div class="col-md-6">
+              <div class="d-flex align-items-center mb-3">
+                <i class="fas fa-calendar-alt fa-lg me-3" style="color: var(--navy-primary);"></i>
+                <div>
+                  <strong class="text-dark">Date & Time</strong><br>
+                  <span class="text-muted"><%= new Date(event.date).toLocaleString() %></span>
+                </div>
+              </div>
+              
+              <div class="d-flex align-items-center mb-3">
+                <i class="fas fa-map-marker-alt fa-lg me-3" style="color: var(--navy-primary);"></i>
+                <div>
+                  <strong class="text-dark">Location</strong><br>
+                  <span class="text-muted"><%= event.location %></span>
+                </div>
+              </div>
+            </div>
+            
+            <div class="col-md-6">
+              <div class="d-flex align-items-center mb-3">
+                <i class="fas fa-users fa-lg me-3" style="color: var(--navy-primary);"></i>
+                <div>
+                  <strong class="text-dark">Capacity</strong><br>
+                  <span class="text-muted"><%= event.capacity %> attendees</span>
+                </div>
+              </div>
+              
+              <div class="d-flex align-items-center mb-3">
+                <% if (event.price > 0) { %>
+                    <i class="fas fa-rupee-sign fa-lg me-3" style="color: var(--navy-primary);"></i>
+                    <div>
+                      <strong class="text-dark">Price</strong><br>
+                      <span class="text-muted">₹<%= event.price.toFixed(2) %></span>
+                    </div>
+                  <% } else { %>
+                  <i class="fas fa-gift fa-lg me-3" style="color: var(--gold-primary);"></i>
+                  <div>
+                    <strong class="text-success">Free Event</strong><br>
+                    <span class="text-muted">No cost to attend</span>
+                  </div>
+                <% } %>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Event Description -->
+        <div class="mb-4">
+          <h3 class="text-dark mb-3">About This Event</h3>
+          <div class="card">
+            <div class="card-body">
+              <p class="card-text" style="white-space: pre-wrap;"><%= event.description %></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Registration Panel -->
+    <div class="col-lg-4">
+      <div class="main-content">
+        <h4 class="text-dark mb-3">Registration</h4>
+        
+        <% if (currentUser) { %>
+          <% if (!registration) { %>
+            <div class="card border-success">
+              <div class="card-body text-center">
+                <h5 class="card-title text-success">
+                  <i class="fas fa-ticket-alt me-2"></i>Register Now
+                </h5>
+                <p class="card-text">
+                  <% if (event.price > 0) { %>
+                    Secure your spot for ₹<%= event.price.toFixed(2) %>
+                  <% } else { %>
+                    Join this free event
+                  <% } %>
+                </p>
+                
+                <form method="POST" action="/events/<%= event._id %>/register">
+                  <input type="hidden" name="paymentMethod" value="mock" />
+                  <button type="submit" class="btn btn-success btn-lg w-100">
+                    <i class="fas fa-credit-card me-2"></i>
+                    <% if (event.price > 0) { %>
+                      Pay & Register
+                    <% } else { %>
+                      Register Free
+                    <% } %>
+                  </button>
+                </form>
+                
+                <small class="text-muted mt-2 d-block">
+                  <i class="fas fa-shield-alt me-1"></i>
+                  Secure payment processing
+                </small>
+              </div>
+            </div>
+          <% } else { %>
+            <div class="card border-primary">
+              <div class="card-body text-center">
+                <h5 class="card-title text-primary">
+                  <i class="fas fa-check-circle me-2"></i>Registered
+                </h5>
+                <p class="card-text">You're all set for this event!</p>
+                
+                <div class="alert alert-info">
+                  <i class="fas fa-info-circle me-2"></i>
+                  Registration confirmed for <%= new Date(event.date).toLocaleDateString() %>
+                </div>
+                
+                <a href="/my/registrations" class="btn btn-outline-primary">
+                  <i class="fas fa-list me-2"></i>View My Registrations
+                </a>
+              </div>
+            </div>
+          <% } %>
+        <% } else { %>
+          <div class="card border-warning">
+            <div class="card-body text-center">
+              <h5 class="card-title text-warning">
+                <i class="fas fa-sign-in-alt me-2"></i>Login Required
+              </h5>
+              <p class="card-text">Please sign in to register for this event</p>
+              
+              <div class="d-grid gap-2">
+                <a href="/login" class="btn btn-primary">
+                  <i class="fas fa-sign-in-alt me-2"></i>Sign In
+                </a>
+                <a href="/signup" class="btn btn-outline-primary">
+                  <i class="fas fa-user-plus me-2"></i>Create Account
+                </a>
+              </div>
+            </div>
+          </div>
+        <% } %>
+
+        <!-- Event Info Card -->
+        <div class="card mt-4">
+          <div class="card-body">
+            <h6 class="card-title">
+              <i class="fas fa-info-circle me-2"></i>Event Information
+            </h6>
+            <ul class="list-unstyled mb-0">
+              <li class="mb-2">
+                <strong>Date:</strong> <%= new Date(event.date).toLocaleDateString() %>
+              </li>
+              <li class="mb-2">
+                <strong>Time:</strong> <%= new Date(event.date).toLocaleTimeString() %>
+              </li>
+              <li class="mb-2">
+                <strong>Location:</strong> <%= event.location %>
+              </li>
+              <li class="mb-2">
+                <strong>Capacity:</strong> <%= event.capacity %> people
+              </li>
+              <li>
+                <strong>Price:</strong> 
+                <% if (event.price > 0) { %>
+                  ₹<%= event.price.toFixed(2) %>
+                <% } else { %>
+                  <span class="text-success">Free</span>
+                <% } %>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>
+
+

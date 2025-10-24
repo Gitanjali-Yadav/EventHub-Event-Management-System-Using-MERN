@@ -1,0 +1,168 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<div class="container py-5">
+  <%- include('../partials/flash') %>
+
+  <!-- Page Header -->
+  <div class="row mb-5">
+    <div class="col-12 text-center">
+      <h1 class="text-light mb-3">Discover Amazing Events</h1>
+      <p class="text-light fs-5">Find and register for exciting events happening at your college</p>
+    </div>
+  </div>
+
+  <!-- Filters and Search -->
+  <div class="main-content mb-4">
+    <form method="GET" action="/events" class="row g-3">
+      <div class="col-md-4">
+        <label for="search" class="form-label">
+          <i class="fas fa-search me-2"></i>Search Events
+        </label>
+        <input type="text" class="form-control" id="search" name="search" 
+               placeholder="Search by title, description, or location..." 
+               value="<%= search || '' %>">
+      </div>
+      
+      <div class="col-md-2">
+        <label for="filter" class="form-label">
+          <i class="fas fa-calendar me-2"></i>Date Filter
+        </label>
+        <select class="form-select" id="filter" name="filter">
+          <option value="">All Events</option>
+          <option value="today" <%= filter === 'today' ? 'selected' : '' %>>Today</option>
+          <option value="week" <%= filter === 'week' ? 'selected' : '' %>>This Week</option>
+          <option value="month" <%= filter === 'month' ? 'selected' : '' %>>This Month</option>
+        </select>
+      </div>
+      
+      <div class="col-md-2">
+        <label for="price" class="form-label">
+          <i class="fas fa-dollar-sign me-2"></i>Price Filter
+        </label>
+        <select class="form-select" id="price" name="price">
+          <option value="">All Prices</option>
+          <option value="free" <%= price === 'free' ? 'selected' : '' %>>Free Events</option>
+          <option value="paid" <%= price === 'paid' ? 'selected' : '' %>>Paid Events</option>
+        </select>
+      </div>
+      
+      <div class="col-md-2">
+        <label for="sort" class="form-label">
+          <i class="fas fa-sort me-2"></i>Sort By
+        </label>
+        <select class="form-select" id="sort" name="sort">
+          <option value="">Earliest First</option>
+          <option value="latest" <%= sort === 'latest' ? 'selected' : '' %>>Latest First</option>
+          <option value="price-low" <%= sort === 'price-low' ? 'selected' : '' %>>Price: Low to High</option>
+          <option value="price-high" <%= sort === 'price-high' ? 'selected' : '' %>>Price: High to Low</option>
+          <option value="title" <%= sort === 'title' ? 'selected' : '' %>>Title A-Z</option>
+        </select>
+      </div>
+      
+      <div class="col-md-2 d-flex align-items-end">
+        <button type="submit" class="btn btn-primary w-100">
+          <i class="fas fa-filter me-2"></i>Apply Filters
+        </button>
+      </div>
+    </form>
+    
+    <!-- Active Filters Display -->
+    <% if (search || filter || price || sort) { %>
+      <div class="mt-3">
+        <small class="text-muted">Active filters: </small>
+        <% if (search) { %>
+          <span class="badge bg-primary me-1">Search: "<%= search %>"</span>
+        <% } %>
+        <% if (filter) { %>
+          <span class="badge bg-info me-1">Date: <%= filter %></span>
+        <% } %>
+        <% if (price) { %>
+          <span class="badge bg-success me-1">Price: <%= price %></span>
+        <% } %>
+        <% if (sort) { %>
+          <span class="badge bg-warning me-1">Sort: <%= sort %></span>
+        <% } %>
+        <a href="/events" class="btn btn-sm btn-outline-secondary ms-2">
+          <i class="fas fa-times me-1"></i>Clear All
+        </a>
+      </div>
+    <% } %>
+  </div>
+
+  <!-- Events Grid -->
+  <% if (events.length > 0) { %>
+    <div class="row g-4">
+      <% events.forEach(e => { %>
+        <div class="col-lg-4 col-md-6">
+          <div class="card h-100">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start mb-3">
+                <h5 class="card-title mb-0"><%= e.title %></h5>
+                <span class="badge" style="background: var(--primary-gradient); color: white; padding: 6px 12px; border-radius: 20px; font-size: 0.8rem;">
+                  <%= new Date(e.date).toLocaleDateString() %>
+                </span>
+              </div>
+              
+              <p class="card-text text-muted mb-4"><%= e.description.substring(0, 120) %>...</p>
+              
+              <div class="mb-4">
+                <div class="d-flex align-items-center mb-2">
+                  <i class="fas fa-map-marker-alt me-2" style="color: #667eea;"></i>
+                  <small class="text-dark"><%= e.location %></small>
+                </div>
+                <div class="d-flex align-items-center mb-2">
+                  <i class="fas fa-clock me-2" style="color: #667eea;"></i>
+                  <small class="text-dark"><%= new Date(e.date).toLocaleString() %></small>
+                </div>
+                <% if (e.price && e.price > 0) { %>
+                  <div class="d-flex align-items-center">
+                    <i class="fas fa-rupee-sign me-2" style="color: #667eea;"></i>
+                    <small class="text-dark">₹<%= e.price.toFixed(2) %></small>
+                  </div>
+                <% } else { %>
+                  <div class="d-flex align-items-center">
+                    <i class="fas fa-gift me-2" style="color: #43e97b;"></i>
+                    <small class="text-success fw-bold">Free Event</small>
+                  </div>
+                <% } %>
+              </div>
+              
+              <div class="d-grid">
+                <a href="/events/<%= e._id %>" class="btn btn-primary">
+                  <i class="fas fa-eye me-2"></i>View Details
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  <% } else { %>
+    <div class="text-center py-5">
+      <div class="main-content">
+        <div class="mb-4">
+          <i class="fas fa-calendar-times fa-5x" style="color: #cbd5e0;"></i>
+        </div>
+        <h3 class="text-dark mb-3">No Events Available</h3>
+        <p class="text-dark mb-4">There are no upcoming events at the moment. Check back later for exciting new events!</p>
+        <% if (currentUser && currentUser.role === 'admin') { %>
+          <a href="/admin/events/create" class="btn btn-primary btn-lg">
+            <i class="fas fa-plus me-2"></i>Create First Event
+          </a>
+        <% } else { %>
+          <a href="/" class="btn btn-outline-primary">
+            <i class="fas fa-home me-2"></i>Go Home
+          </a>
+        <% } %>
+      </div>
+    </div>
+  <% } %>
+</div>
+
+<%- include('../partials/footer') %>
+
+
+
+
+

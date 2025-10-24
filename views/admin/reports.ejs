@@ -1,0 +1,43 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+<div class="container py-4">
+  <h2 class="mb-3">Reports</h2>
+  <div class="mb-4">
+  <h5>Total Revenue</h5>
+  <p class="lead">₹<%= revenue.toFixed(2) %></p>
+  </div>
+  <div class="row g-3">
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-header">Registrations by Event</div>
+        <ul class="list-group list-group-flush">
+          <% registrations.forEach(r => { %>
+            <li class="list-group-item d-flex justify-content-between"><span><%= r.title %></span><span><%= r.registrations %></span></li>
+          <% }) %>
+          <% if (registrations.length === 0) { %>
+            <li class="list-group-item">No data</li>
+          <% } %>
+        </ul>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-header">Average Feedback by Event</div>
+        <ul class="list-group list-group-flush">
+          <% feedbackAgg.forEach(f => { %>
+            <li class="list-group-item">Event ID: <%= f._id %> — Avg: <%= (f.avgRating || 0).toFixed(2) %> (<%= f.count %> reviews)</li>
+          <% }) %>
+          <% if (feedbackAgg.length === 0) { %>
+            <li class="list-group-item">No data</li>
+          <% } %>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>
+
+
+
+
+

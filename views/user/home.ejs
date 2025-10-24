@@ -1,0 +1,133 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<!-- Hero Section -->
+<section class="hero-section">
+  <div class="container">
+    <div class="hero-content text-center">
+      <h1 class="hero-title">EventHub — Events for Your College</h1>
+      <p class="hero-subtitle">Discover workshops, seminars, club activities and college meetups — all in one place. Clean, fast and student-friendly event management.</p>
+      <div class="hero-cta d-flex justify-content-center gap-3">
+        <a href="/events" class="btn btn-primary btn-lg me-3 pulse">Explore Events</a>
+        <% if (!currentUser) { %>
+          <a href="/signup" class="btn btn-outline-light btn-lg">Create Account</a>
+        <% } else { %>
+          <a href="/my/registrations" class="btn btn-outline-light btn-lg">My Events</a>
+        <% } %>
+      </div>
+      <div class="mt-4 text-white-50">
+        <small>Need help customizing for your college? Admins can <a href="/admin/events/create" class="text-white text-decoration-underline">create events</a> instantly.</small>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Main Content -->
+<div class="container py-5">
+  <%- include('../partials/flash') %>
+
+  
+
+  <!-- Events Section -->
+  <div class="main-content">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+      <h2 class="gradient-text mb-0">Upcoming Events</h2>
+      <a href="/events" class="btn btn-outline-primary">
+        <i class="fas fa-arrow-right me-2"></i>View All Events
+      </a>
+    </div>
+    
+    <% if (events.length > 0) { %>
+      <div class="row g-4">
+        <% events.forEach(e => { %>
+          <div class="col-lg-4 col-md-6">
+            <div class="card h-100">
+              <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                  <h5 class="card-title mb-0"><%= e.title %></h5>
+                  <span class="badge" style="background: var(--primary-gradient); color: white; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem;">
+                    <%= new Date(e.date).toLocaleDateString() %>
+                  </span>
+                </div>
+                <p class="card-text text-muted mb-3"><%= e.description.substring(0, 120) %>...</p>
+                <div class="mb-3">
+                  <small class="text-dark">
+                    <i class="fas fa-map-marker-alt me-1"></i><%= e.location %>
+                  </small>
+                </div>
+                <div class="d-flex justify-content-between align-items-center">
+                  <small class="text-dark">
+                    <i class="fas fa-clock me-1"></i><%= new Date(e.date).toLocaleTimeString() %>
+                  </small>
+                  <a href="/events/<%= e._id %>" class="btn btn-primary btn-sm">
+                    <i class="fas fa-eye me-1"></i>View Details
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    <% } else { %>
+      <div class="text-center py-5">
+        <div class="mb-4">
+          <i class="fas fa-calendar-times fa-4x" style="color: #cbd5e0;"></i>
+        </div>
+        <h4 class="text-muted">No upcoming events</h4>
+        <p class="text-muted">Check back later for exciting new events!</p>
+        <% if (currentUser && currentUser.role === 'admin') { %>
+          <a href="/admin/events/create" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Create First Event
+          </a>
+        <% } %>
+      </div>
+    <% } %>
+  </div>
+
+
+
+  <!-- Features Section -->
+  <div class="row mb-5">
+    <div class="col-12 text-center mb-4">
+      <h2 class="text-light">Why Choose EventHub?</h2>
+      <p class="text-light">The ultimate platform for college event management</p>
+    </div>
+    <div class="col-md-4 mb-4">
+      <div class="card h-100 text-center">
+        <div class="card-body">
+          <div class="mb-3">
+            <i class="fas fa-calendar-alt fa-3x" style="background: var(--primary-gradient); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;"></i>
+          </div>
+          <h5 class="card-title">Easy Registration</h5>
+          <p class="card-text">Register for events with just a few clicks. No hassle, no confusion.</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4 mb-4">
+      <div class="card h-100 text-center">
+        <div class="card-body">
+          <div class="mb-3">
+            <i class="fas fa-users fa-3x" style="background: var(--success-gradient); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;"></i>
+          </div>
+          <h5 class="card-title">Community Driven</h5>
+          <p class="card-text">Connect with fellow students and build lasting relationships through events.</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4 mb-4">
+      <div class="card h-100 text-center">
+        <div class="card-body">
+          <div class="mb-3">
+            <i class="fas fa-bell fa-3x" style="background: var(--warning-gradient); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;"></i>
+          </div>
+          <h5 class="card-title">Stay Updated</h5>
+          <p class="card-text">Get instant notifications about new events and important updates.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>
+
+
